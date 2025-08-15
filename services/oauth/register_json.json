@@ -1,0 +1,9 @@
+{
+    "client_type": "confidential",
+    "redirection_uri": "http://localhost/v1/callback",
+    "public_key": {
+	"kty": "RS256",
+	"n": "aklsdkjaklsdjkajsdASDASD",
+	"e": "AQAB"
+    }
+}

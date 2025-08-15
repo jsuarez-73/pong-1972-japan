@@ -1,0 +1,9 @@
+{
+	"client_type": "public",
+	"redirection_uri": "https://localhost:4200/game/?callback=ft_execution",
+	"public_key": {
+		"n": "SDAKjsdlajsdkajlskkdjaklsdjAs_DASd",
+		"e": "AQAB",
+		"kty": "RSA"
+	}
+}
