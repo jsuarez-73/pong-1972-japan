@@ -1,15 +1,27 @@
 import { OauthServer } from "@services/server";
+import	Proxy	from "@fastify/http-proxy";
 import { JwtSignature } from "@segfaultx/jwt";
 import { CONSTANTS, SERVICES } from "@core/constants/constants";
 import { OauthDao } from "@core/dao/oauth_dao";
-import { AuthInstance, ClientRegistrationRequest, Routes } from "@oauth-types/oauth";
+import { AuthInstance, ClientRegistrationRequest, OauthPlugin, Routes } from "@oauth-types/oauth";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 
 export class OauthService extends OauthServer {
-	private	static game_service: OauthService | null = null;
+	private	static	game_service: OauthService | null = null;
 	private			id_sessions: Map<string, AuthInstance> = new Map();
 	private			oauth_db: OauthDao = new OauthDao();
+	protected		plugins: OauthPlugin[] = [
+		{
+			module: Proxy,
+			payload: {
+				upstream: `http://${CONSTANTS.HOSTNAME}:${CONSTANTS.PORT_OAUTH_WEB}`,
+				prefix: '/',
+				rewritePrefix: '/',
+				websocket: true
+			}
+		}
+	]
 	protected		routes: Routes[] = [
 		{
 			method: "GET",
@@ -31,11 +43,11 @@ export class OauthService extends OauthServer {
 			url: SERVICES.token,
 			handler: (req: any, rep: any) => this.ft_tokenHandler(req, rep)
 		},
-		{
-			method: "GET",
-			url: SERVICES.form,
-			handler: (req: any, rep: any) => this.ft_formHandler(req, rep)
-		}
+//		{
+//			method: "GET",
+//			url: SERVICES.form,
+//			handler: (req: any, rep: any) => this.ft_formHandler(req, rep)
+//		}
 	];
 
 	constructor () {
@@ -47,11 +59,21 @@ export class OauthService extends OauthServer {
 	}
 
 	/*[PENDING][PINNED]: This way works good, then we can create with angular the login
-	* page and share it with this function when it's asked it for.*/
+	* page and share it with this function when it's asked it for. [OK]*/
+	/*[UPDATED]: The login page it's implemented already and working properly, the angular project
+* that build the web login page it's located in oauth-www, Now we need to define the uris request 
+* in the page to point when creating an account to web service, the other one is handle by this 
+* service.[OK]
+	*/
+	/*[PENDING]: Maybe there is a better way than this one. check this out.*/
+		/*[UPDATE][PINNED][URGENT]: It's needed http-proxy and create a angular server to serves the pages from it.
+		* By this way will be avoided the main file being truncated.[OK]*/
+		/*[UPDATE][PINNED][URGENT]: How to handle when the user click on the cross button to avoid erros in console.
+		* Set a button and avoid the float windows in some browsers.*/
 	private	ft_formHandler(req: any, rep: any): void {
-		const	root = "angular_client_test/dist/client-angular/browser/";
+		const	root = "oauth-www/dist/oauth-www/browser";
 		if (req.url === "/") {
-			const	index_html = fs.readFileSync(`${root}index.html`);
+			const	index_html = fs.readFileSync(`${root}/index.html`);
 			rep.type("text/html");
 			return (rep.send(index_html));
 		}
@@ -63,11 +85,35 @@ export class OauthService extends OauthServer {
 				return (rep.send(style_css));
 			}
 		}
-		else if (/\/.*\.js/.test(req.url)) {
+		else if (/\/.*\.js$/.test(req.url)) {
 			const	match_file = /\/.*\.js$/.exec(req.url);
 			if (match_file != null && match_file.length === 1) {
 				const	file_js = fs.readFileSync(`${root}/${match_file[0]}`);
 				rep.type("text/javascript");
+				return (rep.send(file_js));
+			}
+		}
+		else if (/\/.*\.ttf$/.test(req.url)) {
+			const	match_file = /\/.*\.ttf$/.exec(req.url);
+			if (match_file != null && match_file.length === 1) {
+				const	file_js = fs.readFileSync(`${root}/${match_file[0]}`);
+				rep.type("text/font");
+				return (rep.send(file_js));
+			}
+		}
+		else if (/\/.*\.ico$/.test(req.url)) {
+			const	match_file = /\/.*\.ico$/.exec(req.url);
+			if (match_file != null && match_file.length === 1) {
+				const	file_js = fs.readFileSync(`${root}/${match_file[0]}`);
+				rep.type("image/vnd.microsoft.icon");
+				return (rep.send(file_js));
+			}
+		}
+		else if (/\/.*\.map$/.test(req.url)) {
+			const	match_file = /\/.*\.map$/.exec(req.url);
+			if (match_file != null && match_file.length === 1) {
+				const	file_js = fs.readFileSync(`${root}/${match_file[0]}`);
+				rep.type("application/json");
 				return (rep.send(file_js));
 			}
 		}
@@ -89,6 +135,9 @@ export class OauthService extends OauthServer {
 		/*[PENDING]: Send the form pointing to the authenticate endpoint and passing in
 		* the state as idenitfier from the request. Must be an HTML, if came from CLI,
 		* must send the Authorization header to authenticate it through it.*/
+		/*[PENDING]: It's better set a cookie that get the AUTH_SID from the client. Thus
+		* we can know there is a auth_request already, when validate an SERVICES.from request
+		* know if it have done before the SERVICES.auth*/
 		rep.redirect("/");
 	}
 

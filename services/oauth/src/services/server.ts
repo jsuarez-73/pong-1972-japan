@@ -1,13 +1,14 @@
 import { CONSTANTS } from "@constants/constants";
 import	MFastify  from "fastify";
 import  process  from "node:process";
-import { ConfigOauthServer, Routes, Fastify } from "@oauth-types/oauth";
+import { ConfigOauthServer, Routes, Fastify, OauthPlugin } from "@oauth-types/oauth";
 
 export abstract class OauthServer {
 
 	protected			fastify: Fastify;
 	private				is_listen: boolean = false;
 	protected abstract	routes: Routes[];
+	protected abstract	plugins?: OauthPlugin[];
 
 	constructor () {
 	}
@@ -26,7 +27,9 @@ export abstract class OauthServer {
 	}
 
 	private	ft_registerPlugins() : void {
-
+		if (this.plugins == undefined)
+			return ;
+		this.plugins.forEach(plugin => this.fastify.register(plugin.module, plugin.payload));
 	}
 
 	protected	ft_registerRoutes() : void {
@@ -41,7 +44,7 @@ export abstract class OauthServer {
 
 	protected ft_listen(config?: ConfigOauthServer) {
 		if (!config)
-			config = {port: CONSTANTS.PORT, host: process.env.HOSTNAME ?? "localhost"};
+			config = {port: CONSTANTS.PORT, host: CONSTANTS.HOSTNAME};
 		this.fastify.listen(config, (err: unknown) => {
 			if (err) {
 				this.fastify.log.error(err);

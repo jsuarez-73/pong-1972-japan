@@ -1,4 +1,5 @@
 import { JwtHeaderRsaPublicKey, JwtRsaPublicKey } from "@segfaultx/jwt";
+import Module from "node:module";
 
 export type	ConfigOauthServer = {port: number, host?: string, [key: string]: boolean | number | string | undefined};
 export type	Routes = { method: string, url: string, handler?: Function, [key: string]: unknown};
@@ -25,3 +26,6 @@ export interface	AuthInstance {
 	state: string
 }
 
+export interface	OauthPlugin {
+	module: any, payload: {[index: string]: any}
+}

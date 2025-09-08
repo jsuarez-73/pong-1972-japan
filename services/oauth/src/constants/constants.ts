@@ -1,5 +1,7 @@
 export const	CONSTANTS = {
 	PORT:  parseInt(process.env.OAUTH_PORT ?? "3001"),
+	PORT_OAUTH_WEB: parseInt(process.env.OAUTH_PORT_WEB ?? "4200"),
+	HOSTNAME: process.env.HOSTNAME ?? "localhost",
 	VERSION_API: "/v1",
 	SHARED_FOLDER: process.env.SHARED_FOLDER ?? "../../../../shared",
 	SCHEMA_REGISTER: {
@@ -38,5 +40,5 @@ export const	SERVICES = {
 	register: `${CONSTANTS.VERSION_API}/register`,
 	auth:  `${CONSTANTS.VERSION_API}/auth`,
 	token: `${CONSTANTS.VERSION_API}/token`,
-	form: `/*`,
+//	form: `/*`,
 };

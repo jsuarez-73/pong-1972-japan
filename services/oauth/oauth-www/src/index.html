@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'nonce-EDNnf03nceIOfn39fn3e9h3sdfa' 'self' https://*.google.com">
+  <title>OauthWww</title>
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script src="https://accounts.google.com/gsi/client" async defer>
+      /*google.accounts.id.initialize({
+          client_id: "409116011161-ebf5blfces8od3vkiao4tuan8dk3qb4b.apps.googleusercontent.com"
+      });*/
+      //<google-service [module]=google></google-service>
+  </script>
+  <script nonce="EDNnf03nceIOfn39fn3e9h3sdfa">
+    function  ft_handleCredentialResponse(googleUser) {
+      console.log(JSON.stringify(googleUser));
+    }
+  </script>
+  <!-- g_id_onload contains Google Identity Services settings, we can set this from Javascript reference.
+  we can choose between data-callback which lead the response to a global function or data-login_uri which
+  direct the response to an endpoint that must be implemented by the service, also the Authorization redirection uris
+  must be already set in the oauth client account for that client id. The response comes in JWT format.
+  I think the best way to implement it is with an callback function. This initialization could be created in the
+  app component when initiating the app.-->
+  <div id="g_id_onload" data-client_id="409116011161-ebf5blfces8od3vkiao4tuan8dk3qb4b.apps.googleusercontent.com" data-callback="ft_handleCredentialResponse"></div>
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

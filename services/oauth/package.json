@@ -11,6 +11,7 @@
 		"clean": "rm -rf node_modules dist"
 	},
 	"dependencies": {
+		"@fastify/http-proxy": "^11.3.0",
 		"@fastify/static": "^8.2.0",
 		"@segfaultx/http": "../../lib/http",
 		"@segfaultx/jwt": "../../lib/jwt",
@@ -18,6 +19,7 @@
 		"fastify": "^5.2.2"
 	},
 	"devDependencies": {
+		"@angular/cli": "^20.1.6",
 		"@types/jasmine": "^5.1.7",
 		"@types/node": "^22.14.0",
 		"jasmine": "^5.6.0",
