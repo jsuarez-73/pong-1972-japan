@@ -117,6 +117,7 @@ export class	JwtSignature extends Jwt {
 		if (jwc_decoded.payload?.token == undefined)
 			return (false);
 		const	jws_decoded = JwtSignature.ft_decodeSigned(jwc_decoded.payload.token);
+		/*Client public key given by oauth server.*/
 		jws_decoded.public_key = oauth_public_key;
 		if (jws_decoded.payload?.public_key == undefined)
 			return (false);

@@ -89,8 +89,8 @@ export interface	RegisteredClaims {
 	iss?: string,
 	sub?: string,
 	aud?: string,
-	exp?: string,
-	nbf?: string,
+	exp?: number,
+	nbf?: number,
 	iat?: number,
 	jti?: string
 }

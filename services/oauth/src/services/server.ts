@@ -1,6 +1,7 @@
 import { CONSTANTS } from "@constants/constants";
 import	MFastify  from "fastify";
 import  process  from "node:process";
+import	querystring from "node:querystring";
 import { ConfigOauthServer, Routes, Fastify, OauthPlugin } from "@oauth-types/oauth";
 
 export abstract class OauthServer {
@@ -24,6 +25,23 @@ export abstract class OauthServer {
 		this.fastify = MFastify({
 			logger: true,
 		});
+		this.fastify.addContentTypeParser("application/x-www-form-urlencoded", this.formUrlEncodedParser);
+	}
+
+	private	formUrlEncodedParser(_request: any, payload: any, done: any) {
+		let	body = ""; 
+		payload.on("data", function (data: string) {
+			body += data
+		});
+		payload.on("end", function () {
+			try {
+				const parsed = querystring.parse(body)
+			  	done(null, parsed)
+			} catch (e) {
+				done(e)
+			}
+		});
+		payload.on("error", done);
 	}
 
 	private	ft_registerPlugins() : void {

@@ -1,6 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormGroup, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
+import { GsiClient } from '../../types/oauth-www';
+import { HttpClient } from '@angular/common/http';
+import CONSTANTS_JSON from '../constants/constants.gen.json';
 
 @Component({
   selector: 'app-login',
@@ -12,37 +15,49 @@ import { Router } from '@angular/router';
 })
 export class Login {
 
-  loginForm: FormGroup;
+	public		loginForm: FormGroup;
+	private     id_configuration = {
+		client_id: CONSTANTS_JSON.CONSTANTS.CLIENT_ID,
+		login_uri: CONSTANTS_JSON.SERVICES.callback,
+		ux_mode: "redirect"
+	};
+	private     gsi_client: GsiClient = globalThis.google;
+	protected	is_invalid_token = signal(false);
+	protected	modal_on = signal(false);
+	private		MINIMAL_MILIS_LOADING = 2 * 1000;
 
-  constructor(
-    private fb: FormBuilder,
-    private router: Router
-  ) {
-    this.loginForm = this.fb.group({
-      email: ['',
-        [
-          Validators.required,
-          Validators.email
-        ]
-      ],
-      password: ['',
-        [
-          Validators.required
-        ]
-      ]
-    });
-  }
+	constructor(
+		private fb: FormBuilder,
+		private router: Router,
+		private	activatedRoute: ActivatedRoute,
+		private	http: HttpClient
+	) {
+		this.ft_initializeGoogleSignIn(this.id_configuration);
+		this.ft_handleQueryParams(this.activatedRoute.snapshot.queryParamMap);
+		this.loginForm = this.fb.group({
+			email: ['',
+				[
+				  Validators.required,
+				  Validators.email
+				]
+			],
+			password: ['',
+				[
+				  Validators.required
+				]
+			]
+		});
+	}
 
-  /*[PENDING]: Set a proper type for googleUser object.*/
-    /*[PENDING][URGENT][PINNED]: Remove the index.html file from public and
-    * set the root uri back in oauth service.*/
-  onSignIn(googleUser: any) {
-    var profile = googleUser.getBasicProfile();
-    console.log('ID: ' + profile.getId()); // Do not send to your backend! Use an ID token instead.
-    console.log('Name: ' + profile.getName());
-    console.log('Image URL: ' + profile.getImageUrl());
-    console.log('Email: ' + profile.getEmail()); // This is null if the 'email' scope is not present.
-  }
+	private ft_initializeGoogleSignIn(conf: any) {
+		this.gsi_client.accounts.id.initialize(conf);
+	}
+
+	private	ft_handleQueryParams(query_params: ParamMap) {
+		if (query_params.has("error")) {
+			this.is_invalid_token.set(true);
+		}
+	}
 
   goRegister(): void {
     this.router.navigate(['web/register']);
@@ -50,10 +65,26 @@ export class Login {
 
   onSubmit(): void {
     if (this.loginForm.valid) {
-      console.log('Form submitted:', this.loginForm.value);
+		this.modal_on.set(true);
+		this.http.post<{redirect_uri: string}>(
+			CONSTANTS_JSON.SERVICES.signin, {credential: this.loginForm.value}
+		).subscribe({
+			next: (res) => {
+				console.log(res);
+				setTimeout(() => {
+					this.modal_on.set(false);
+				}, this.MINIMAL_MILIS_LOADING);
+				globalThis.location.assign(res.redirect_uri);
+			}, 
+			error: (error) => {
+				console.log(error);
+				setTimeout(() => {
+					this.modal_on.set(false);
+				}, this.MINIMAL_MILIS_LOADING);
+			}
+		});
     } else {
       console.error('Form invalid');
     }
   }
-
 }

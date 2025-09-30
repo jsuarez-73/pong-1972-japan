@@ -1,4 +1,4 @@
-import { ClientRegistrationDB } from "@oauth-types/oauth";
+import { ClientDB, ClientId } from "@oauth-types/oauth";
 import { Database } from "@segfaultx/sql";
 
 export class	OauthDao {
@@ -44,7 +44,7 @@ export class	OauthDao {
 		}
 	}
 
-	public	ft_clientRegistration(client: ClientRegistrationDB): boolean {
+	public	ft_clientRegistration(client: ClientDB): boolean {
 		try {
 			const	reg_stm = this.database.prepare(`
 				INSERT INTO clients (
@@ -77,7 +77,14 @@ export class	OauthDao {
 		return (validation_reg.select({client_id: client_id}) != undefined ? true : false);
 	}
 
-	public	ft_getRedirectionUri(client_id: string): string | undefined {
+	public	ft_getClient(client_id: ClientId): ClientDB | undefined {
+		const	client = this.database.prepare(`
+			SELECT * FROM clients WHERE client_id=:client_id
+		`);
+		return (client.select({client_id: client_id}) as ClientDB | undefined);
+	}
+
+	public	ft_getRedirectionUri(client_id: ClientId): string | undefined {
 		const	redirect_uri = this.database.prepare(`
 			SELECT redirect_uri FROM clients WHERE client_id=:client_id
 		`);

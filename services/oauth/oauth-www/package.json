@@ -1,12 +1,16 @@
 {
   "name": "oauth-www",
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test",
+	  "prebuild": "node ./scripts/ft_generate_env.js",
+	  "prebuild-dev": "node ./scripts/ft_generate_env.js",
+    "ng": "npx ng",
+    "start": "npm run prebuild-dev && npx ng serve",
+    "build": "npx ng build",
+	"build-dev": "npx ng build --configuration development",
+    "watch": "npx ng build --watch --configuration development",
+    "test": "npx ng test",
     "serve:ssr:oauth-www": "node dist/oauth-www/server/server.mjs"
   },
   "prettier": {
@@ -27,6 +31,7 @@
     "@angular/compiler": "^20.1.0",
     "@angular/core": "^20.1.0",
     "@angular/forms": "^20.1.0",
+    "@angular/material": "^20.2.2",
     "@angular/platform-browser": "^20.1.0",
     "@angular/platform-server": "^20.1.0",
     "@angular/router": "^20.1.0",

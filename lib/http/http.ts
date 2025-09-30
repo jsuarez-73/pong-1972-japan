@@ -1,4 +1,6 @@
 import	* as HttpModule from "node:http";
+export * from "./types/http-type";
+import { ConfigRequest, IncomingMsg } from "./types/http-type";
 
 export class	Http {
 
